@@ -82,7 +82,7 @@ Name it `README.md` unless the folder has an existing docs convention.
 
 ### 8. Skip planning artifacts
 
-Do **not** touch `PLAN.md`, `CIR-LOG.md`, `GRILL-ME.md`, or the planning-workflow rules inside `AGENTS.md` unless the user asks. Leave `CHANGELOG.md` to its dedicated workflow.
+Do **not** touch `PLAN.md`, `CIR-LOG.md`, or the planning-workflow rules inside `AGENTS.md` unless the user asks. Leave `CHANGELOG.md` to its dedicated workflow.
 
 ### 9. Report
 
