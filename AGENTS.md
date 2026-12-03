@@ -59,9 +59,9 @@ tradeoffs that need a human call — I will:
    - Recommendation: <which and why>
    - Status: open | resolved — <answer>
    ```
-2. Surface the highest-priority open questions to the user **in chat**
-   using the `question` tool — one batch per turn, top items first,
-   recommendation marked.
+2. Surface the highest-priority open questions to the user with the harness's
+   structured question tool — one batch per turn, top items first,
+   recommendation marked (see §4 for the mechanism).
 3. Do not invent answers. Do not pick silently among listed options.
 4. Once the user answers, update the entry's `Status` line and remove it
    from the open queue on the next turn.
@@ -78,6 +78,12 @@ that mutates state outside the repo (deploy, cluster change, push). Not gated: `
 
 The approval request names the `PLAN.md` section, any open `CIR-LOG.md` items, deviations
 from the ask, and the exact first step.
+
+Whenever the harness provides a structured question mechanism — an extension or tool such
+as pi's `ask_user` or opencode's `question` — the approval request and every clarification
+question is asked **through it**, with selectable options whenever a discrete choice exists
+(approve | reject | amend), not as a bare prose question. Free-text chat questions are the
+fallback only, used when the harness offers no structured mechanism.
 
 Approval covers follow-up edits within that task. Approval of task N does not approve task
 N+1.
