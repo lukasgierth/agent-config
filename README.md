@@ -24,6 +24,7 @@ Personal configuration for AI coding agents — opencode, pi, and goose. Contain
 | `release-notes` | Draft human-readable release notes from a git tag range, grouped by conventional commit type; optionally appends them to `CHANGELOG.md`. |
 | `update-nix-packages` | Bump custom derivations under a flake's `packages/` to latest upstream via `nix-update`. |
 | `update-docs` | Keep Markdown docs in sync with the repo: root `AGENTS.md`/`README.md`, subfolder docs, and new READMEs for undocumented code. |
+| `upgrade-guide` | Research every release between two versions of a software, Helm chart or OS and write one Markdown + one self-contained HTML upgrade guide: breaking changes, ordered steps with verification, risks, rollback. |
 
 ## Install
 
