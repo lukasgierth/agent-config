@@ -33,7 +33,15 @@ export GIT_CONFIG_GLOBAL="$HOME/.config/git/config"
 
 ### 1. Inspect Changes
 
-Run these commands to understand what has changed:
+Read the repository's own commit rules first — they win over §3:
+
+- A commitlint config: `commitlint.config.js`, `commitlint.config.mjs`, `.commitlintrc*`.
+- `CONTRIBUTING.md` (in Nixpkgs, §3b applies instead).
+- The last 10 subjects: `git log --oneline -10`.
+
+If a repository rule is different from this skill, use the repository rule.
+
+Then run these commands to understand what has changed:
 
 ```bash
 git status --short
@@ -53,7 +61,23 @@ Group changes into the **smallest logical units** that still make sense on their
 
 Think: "If someone bisects to this commit, does it represent one clear change?"
 
-Prefer **many small commits** over one large commit. When in doubt, split.
+Prefer **many small commits** over one large commit. When in doubt, split. Documentation is
+the exception — see §2b.
+
+### 2b. Documentation changes are batched
+
+Documentation means `*.md` files, README/AGENTS edits, ADRs, doc comments, and comment-only
+diffs. For those, reviewability works the other way round: one sweep is one diff, and splitting
+it per file only multiplies the review.
+
+- Put every pure-documentation change into **one** `docs:` commit.
+- Two at most, and only when the changes split cleanly into *fixing stale content* and *adding
+  new pages*. Never split per file, per folder, or per heading.
+- Documentation that belongs to a code change — the README update for the feature in the same
+  work — stays in that code commit. §2 already allows it as part of one cohesive change; §2b
+  only covers changes that would otherwise be docs-only commits.
+- §4 is unchanged: the plan shows the single `docs:` commit and its file list before anything
+  runs.
 
 ### 3. Conventional Commit Naming
 
@@ -71,6 +95,7 @@ Types:
 - `refactor:` — restructuring without behavior change
 - `style:` — formatting, whitespace, code style
 - `test:` — adding or updating tests
+- `build:` — build system or dependency manifests
 - `ci:` — CI/CD pipeline changes
 - `perf:` — performance improvements
 - `revert:` — reverts a previous commit
@@ -132,13 +157,66 @@ Before creating any commits, present the full plan to the user:
 
 ### 5. Create Commits
 
-For each commit in the plan (in order):
+For each commit in the plan, in order. Never all at once.
 
-1. Stage only the files/hunks for that commit (`git add <files>` or `git add -p` for partial staging)
-2. Run `git commit -m "<message>"`
-3. Verify the commit was created successfully
+#### 5.1 Check for an operation in progress (always, first)
 
-Do **not** create all commits at once. Stage and commit one at a time.
+```bash
+git rev-parse -q --verify --symbolic-full-name MERGE_HEAD
+git rev-parse -q --verify --symbolic-full-name CHERRY_PICK_HEAD
+git rev-parse -q --verify --symbolic-full-name REVERT_HEAD
+git diff --name-only --diff-filter=U --no-relative
+```
+
+Each `rev-parse` prints a ref name while that operation is in progress, and exits 1 when not.
+
+If any of them printed, or an unmerged file is listed:
+
+- Never unstage anything and never split the commit. The index holds the result of the
+  operation; unstaging a file drops the other side of the merge or removes a conflict entry.
+- Plan exactly one commit, get §4's confirmation, then run `git commit --no-edit` — no `-m`,
+  no paths. Git's prepared message is the message; leave its `Conflicts:` lines in.
+- If `git status --long` reports a rebase or `am` session in progress, stop and ask the user
+  to finish it first.
+- Unmerged files: stage a file only when you can prove it resolved — `git diff --check --
+  <path>` reports no leftover conflict marker and the file is not binary. Use `git add
+  --resolved -- <path>` (Git ≥ 2.56), else `git diff --check -- <path> && git add -- <path>`.
+  Ask about any other unmerged file.
+
+#### 5.2 Stage one commit's worth
+
+```bash
+git rev-parse --show-toplevel              # use `git -C <toplevel>` when not at the root
+git reset -q -- <paths-of-other-changes>   # only if the index holds more than one change
+git add -- <paths>
+```
+
+- Never `git add -p` or `git add -i` — both wait for stdin and hang an agent.
+- Quote globs (`git add -- '*.nix'`); unquoted, the shell expands them and misses subdirectories.
+- When Git quotes a path (non-ASCII), `git add` fails on it — ask instead of guessing.
+- Check what you staged with `git diff --staged --name-only`, and stop on secrets (`.env`,
+  `credentials.json`, private keys).
+
+#### 5.3 Write the message
+
+One `-m` per paragraph — Git inserts the blank line between them:
+
+```bash
+git commit -m "feat(auth): add token refresh"
+git commit -m "fix(parser): accept empty input" -m "An empty file caused a crash." -m "Closes: #123"
+```
+
+Long body: write it to a temp file and use `git commit -F <file>`.
+
+#### 5.4 Verify
+
+```bash
+git log -1 --stat --first-parent
+git status --porcelain
+```
+
+The commit exists, holds the paths you staged, and reads as planned. Do not amend it — plan
+the next commit instead.
 
 ## Important Rules
 
@@ -147,6 +225,9 @@ Do **not** create all commits at once. Stage and commit one at a time.
 - Do not force-push
 - Do not commit secrets or credentials
 - If pre-commit hooks reject a commit, fix the issue and retry — do not skip hooks
+- Never `--no-verify` — hooks live in `.git/hooks` or `core.hooksPath` (set here), and skipping them skips the commit-message check
+- Never `git reset --hard`, `git rebase`, or otherwise rewrite history; the §3b squash is the only exception, and only when the user asks for it
+- Never write to git config — §0 sets environment variables, not config files
 
 ### 6. AI Co-Author Trailer
 
@@ -162,7 +243,7 @@ Format:
 
 <optional body>
 
-Co-authored-By: $tool AI Agent <$tool@users.noreply.local>
+Co-authored-By: $tool Agent <$tool@users.noreply.local>
 ```
 
 Examples:
@@ -170,17 +251,23 @@ Examples:
 ```
 feat(inventory): add cmdb distance sorting
 
-Co-authored-by: Pi AI Agent <pi@users.noreply.local>
+Co-authored-by: Pi Agent <pi@users.noreply.local>
 ```
 
 ```
 fix: handle missing os_version in post-run table
 
-Co-authored-by: OpenCode AI Agent <opencode@users.noreply.local>
+Co-authored-by: OpenCode Agent <opencode@users.noreply.local>
 ```
 
-Always use the form `Co-authored-by: $tool AI Agent <$tool@users.noreply.local>` — fill in the
-actual tool name (e.g. `OpenCode`, `Pi`, or `Goose`). Do not use `Assisted-by:` and do not omit
-either segment.
+```
+docs: refresh the skills table
+
+Co-authored-by: Goose Agent <goose@users.noreply.local>
+```
+
+Always use the form `Co-authored-by: $tool Agent <$tool@users.noreply.local>` — fill in the
+actual tool name (e.g. `OpenCode`, `Pi`, or `Goose`). Do not use `Assisted-by:`, do not add
+another qualifier such as `AI`, and do not omit either segment.
 
 If a human authored every line, omit the trailer.
