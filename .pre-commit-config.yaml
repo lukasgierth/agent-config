@@ -13,3 +13,12 @@ repos:
     hooks:
       - id: end-of-file-fixer
       - id: trailing-whitespace
+
+  - repo: local
+    hooks:
+      - id: check-skills
+        name: check skills metadata
+        entry: python3 scripts/check-skills.py
+        language: system
+        files: ^(skills/|README\.md$)
+        pass_filenames: false
