@@ -11,6 +11,9 @@ Review all uncommitted changes, group them into small, focused commits, and crea
 
 ## Workflow
 
+Follow the `AGENTS.md` §2/§4 planning and approval gate: write `PLAN.md` and get explicit
+approval before editing files, installing dependencies, or committing.
+
 ### 0. Git environment (always)
 
 Before any git command, set the git environment per `AGENTS.md` §9:

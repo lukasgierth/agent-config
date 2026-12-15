@@ -11,6 +11,9 @@ the newer one — plus the answer to "should we do this at all".
 Read-only. Never run the upgrade, never mutate anything. The only files written are the two
 report files in the current directory.
 
+Follow the `AGENTS.md` §2/§4 planning and approval gate: write `PLAN.md` and get explicit
+approval before editing files, installing dependencies, or committing.
+
 Before any git command, set the git environment per `AGENTS.md` §9.
 
 Report layout lives in `REPORT-FORMAT.md` next to this file. Read it before writing.

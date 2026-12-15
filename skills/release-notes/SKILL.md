@@ -11,6 +11,9 @@ Produce human-readable release notes from git history between two refs.
 
 ## Workflow
 
+Follow the `AGENTS.md` §2/§4 planning and approval gate: write `PLAN.md` and get explicit
+approval before editing files, installing dependencies, or committing.
+
 Before any git command, set the git environment per `AGENTS.md` §9.
 
 1. Ask the user for the range if not provided (e.g. `v1.2.0..HEAD` or `v1.1.0..v1.2.0`).

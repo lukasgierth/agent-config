@@ -10,6 +10,9 @@ PR, review by a committer, and a documented set of conventions. Follow the offic
 documents below rather than this skill where they disagree — this skill only orders the
 work and records the traps.
 
+Follow the `AGENTS.md` §2/§4 planning and approval gate: write `PLAN.md` and get explicit
+approval before editing files, installing dependencies, or committing.
+
 Before any git command, set the git environment per `AGENTS.md` §9.
 
 ## Sources of truth

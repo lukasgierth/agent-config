@@ -11,6 +11,9 @@ Refresh every custom package derivation under `packages/` to its latest upstream
 
 ## Workflow
 
+Follow the `AGENTS.md` §2/§4 planning and approval gate: write `PLAN.md` and get explicit
+approval before editing files, installing dependencies, or committing.
+
 Before any git command, set the git environment per `AGENTS.md` §9.
 
 1. **Verify flake context.** Confirm the working directory contains `flake.nix` and `flake.lock`. If not, stop and tell the user this skill only applies to flake-based repos.

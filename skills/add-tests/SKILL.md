@@ -11,6 +11,9 @@ Write tests for specified code that fit naturally into the existing test suite.
 
 ## Workflow
 
+Follow the `AGENTS.md` §2/§4 planning and approval gate: write `PLAN.md` and get explicit
+approval before editing files, installing dependencies, or committing.
+
 1. Identify the target (function, class, or module) the user wants tested.
 2. Find the existing test directory and a representative test file to understand:
    - Test framework in use (pytest, unittest, jest, vitest, cargo test, etc.)

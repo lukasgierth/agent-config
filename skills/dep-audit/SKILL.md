@@ -12,7 +12,12 @@ commit per update.
 
 ## Workflow
 
-Before any git command, set the git environment per `AGENTS.md` §9.
+Follow the `AGENTS.md` §2/§4 planning and approval gate: write `PLAN.md` and get explicit
+approval before editing files, installing dependencies, or committing.
+
+Before any git command, set the git environment per `AGENTS.md` §9. Start from a clean
+tree (`git status --porcelain` empty); if the tree is dirty, stop and ask — reverting a
+failed update must not discard work that was already there.
 
 ### 1. Detect the package manager(s)
 
@@ -74,8 +79,11 @@ Sort by severity (vulnerable first), then by version gap.
 ### 5. Verify
 
 After each update, run the project's build and test command. If either fails, revert
-that package's change (`git checkout -- <lockfile>`) and report it as failed — do not
-push a broken dependency tree forward.
+that package's change with `git restore -- <files>` over **every** file the update touched
+(manifest and lockfile — check `git status --short`: e.g. `pyproject.toml`/`uv.lock`,
+`package.json`/lockfile, `go.mod`/`go.sum`). Restoring only the lockfile leaves a
+manifest/lock mismatch. Report the package as failed — do not push a broken dependency
+tree forward.
 
 ### 6. Commit
 
@@ -93,6 +101,7 @@ patches of unrelated packages only when they are trivial and verified together.
 ## Stop and ask
 
 - No lockfile, or a package manager not in the tables above.
+- The working tree is dirty before starting.
 - The audit tool is missing and no fallback works.
 - A major-version bump is the only way to fix a vulnerability.
 - The build or tests stay red after reverting the update.
