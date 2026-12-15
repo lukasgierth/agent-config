@@ -68,7 +68,8 @@ still show usage but must not invent requests and limits.
 
 ```bash
 PF=localhost:18428
-q() { curl -sG --max-time 180 "http://$PF/api/v1/query" --data-urlencode "query=$2" -o "q_$1.json"; }
+WORK=$(mktemp -d)   # every intermediate file below goes here, never the repo
+q() { curl -sG --max-time 180 "http://$PF/api/v1/query" --data-urlencode "query=$2" -o "$WORK/q_$1.json"; }
 
 q cpu_p50  'quantile_over_time(0.50, sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{container!="",container!="POD"}[5m]))[7d:10m])'
 q cpu_p95  'quantile_over_time(0.95, sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{container!="",container!="POD"}[5m]))[7d:10m])'
@@ -81,8 +82,22 @@ q lim_cpu  'kube_pod_container_resource_limits{resource="cpu"}'
 q req_mem  'kube_pod_container_resource_requests{resource="memory"}'
 q lim_mem  'kube_pod_container_resource_limits{resource="memory"}'
 q owner    'max by (namespace, pod, owner_kind, owner_name) (kube_pod_owner{owner_kind=~"ReplicaSet|StatefulSet|DaemonSet"})'
-q qos      'max by (namespace, pod) (kube_pod_status_qos_class)'
 ```
+
+Validate before using any number — an auth error or timeout still writes a file:
+
+```bash
+for f in "$WORK"/q_*.json; do
+  jq -e '.status == "success"' "$f" >/dev/null || { echo "query failed: $f"; exit 1; }
+done
+for name in cpu_p50 cpu_p95 mem_p95 mem_max; do
+  jq -e '.data.result | length > 0' "$WORK/q_$name.json" >/dev/null \
+    || { echo "empty result: $name — wrong cluster or no cAdvisor metrics"; exit 1; }
+done
+```
+
+An empty `oom`, `throttle`, or `req_*` result can be legitimate — those rows stay `unknown`,
+never zero.
 
 Notes that matter:
 
@@ -101,37 +116,44 @@ Notes that matter:
 Historical series include pods that have since died. Get the live set first:
 
 ```bash
-kubectl get pods -A -o json | jq '[.items[] | .metadata.namespace+"/"+.metadata.name]' > live.json
+kubectl get pods -A -o json | jq '[.items[] | .metadata.namespace+"/"+.metadata.name]' > "$WORK/live.json"
 ```
 
 ```bash
 jq -n \
-  --slurpfile c50 q_cpu_p50.json --slurpfile c95 q_cpu_p95.json \
-  --slurpfile m95 q_mem_p95.json --slurpfile mmx q_mem_max.json \
-  --slurpfile th q_throttle.json --slurpfile oom q_oom.json \
-  --slurpfile rc q_req_cpu.json --slurpfile lc q_lim_cpu.json \
-  --slurpfile rm q_req_mem.json --slurpfile lm q_lim_mem.json \
-  --slurpfile live live.json \
+  --slurpfile c50 "$WORK/q_cpu_p50.json" --slurpfile c95 "$WORK/q_cpu_p95.json" \
+  --slurpfile m95 "$WORK/q_mem_p95.json" --slurpfile mmx "$WORK/q_mem_max.json" \
+  --slurpfile th "$WORK/q_throttle.json" --slurpfile oom "$WORK/q_oom.json" \
+  --slurpfile rc "$WORK/q_req_cpu.json" --slurpfile lc "$WORK/q_lim_cpu.json" \
+  --slurpfile rm "$WORK/q_req_mem.json" --slurpfile lm "$WORK/q_lim_mem.json" \
+  --slurpfile ow "$WORK/q_owner.json" --slurpfile live "$WORK/live.json" \
 '
 def flat($f): reduce (($f[0].data.result) // [])[] as $r ({};
   .[($r.metric.namespace)+"|"+($r.metric.pod)+"|"+($r.metric.container // "-")] = ($r.value[1]|tonumber));
+def owners($f): reduce (($f[0].data.result) // [])[] as $r ({};
+  .[($r.metric.namespace)+"|"+($r.metric.pod)] =
+    {kind: $r.metric.owner_kind,
+     name: (if $r.metric.owner_kind == "ReplicaSet"
+            then ($r.metric.owner_name | sub("-[a-z0-9]+$"; ""))
+            else $r.metric.owner_name end)});
 (flat($c50)) as $a | (flat($c95)) as $b | (flat($m95)) as $c | (flat($mmx)) as $d
 | (flat($th)) as $e | (flat($oom)) as $f | (flat($rc)) as $g | (flat($lc)) as $h
-| (flat($rm)) as $i | (flat($lm)) as $j
+| (flat($rm)) as $i | (flat($lm)) as $j | (owners($ow)) as $o
 | (($a|keys)+($b|keys)+($c|keys)+($d|keys)+($g|keys)+($i|keys)|unique)[]
 | split("|") as $k
 | {ns: $k[0], pod: $k[1], container: $k[2],
    cpu_p50: $a[.] , cpu_p95: $b[.], mem_p95: $c[.], mem_max: $d[.],
    throttle: $e[.], oom: $f[.],
    req_cpu: $g[.], lim_cpu: $h[.], req_mem: $i[.], lim_mem: $j[.]}
-| . as $r | . + {live: (($live[0] | index($r.ns+"/"+$r.pod)) != null)}
-' -c > rows.jsonl
+| . as $r | . + {live: (($live[0] | index($r.ns+"/"+$r.pod)) != null),
+    owner_kind: $o[$r.ns+"|"+$r.pod].kind, owner_name: $o[$r.ns+"|"+$r.pod].name}
+' -c > "$WORK/rows.jsonl"
 ```
 
 **Self-check** before writing any verdict:
 
 ```bash
-jq -c 'select(.live)' rows.jsonl | wc -l                                      # audited containers
+jq -c 'select(.live)' "$WORK/rows.jsonl" | wc -l                              # audited containers
 kubectl get pods -A -o json | jq '[.items[].spec.containers[]] | length'      # live containers
 ```
 
@@ -141,18 +163,14 @@ pods that existed during the window and are gone — they never get a suggestion
 first count means the join is broken (wrong label names, no kube-state-metrics) or the store
 is the wrong cluster; stop and report that instead of writing a table.
 
-Map pods to workloads once:
-
-```bash
-jq -r '.data.result[] | [(.metric.namespace+"/"+.metric.pod), .metric.owner_kind, (.metric.owner_name | sub("-[a-z0-9]+$";""))] | @tsv' q_owner.json > owners.tsv
-```
-
+Every row carries `owner_kind` and `owner_name` from `q_owner.json` for workload grouping.
 Stripping the trailing hash turns a ReplicaSet name into its Deployment name — a heuristic;
 if it looks wrong for a workload, use `kubectl -n <ns> get pod <pod> -o jsonpath='{.metadata.ownerReferences[0]}'`.
 
 ## 6. Classify, one verdict per row
 
-First matching rule wins. `x > 0` means the metric is present.
+First matching rule wins. `x > 0` means the metric is present. Any row missing `cpu_p95`,
+`mem_p95`, or `mem_max` is `unknown` and gets no suggestion — checked first below.
 
 | # | Condition | Verdict | Suggest |
 |---|---|---|---|
@@ -173,7 +191,8 @@ select(.live) | . as $r
 | ($r.req_cpu // 0) as $rc | ($r.req_mem // 0) as $rm
 | ($r.throttle // 0) as $th | ($r.oom // 0) as $oom
 | ($r.mem_max // 0) as $mm | ($r.mem_p95 // 0) as $m95 | ($r.cpu_p95 // 0) as $c95
-| if ($lm > 0 and $mm >= 0.9 * $lm) or $oom == 1 then "memory-risk"
+| if $r.cpu_p95 == null or $r.mem_p95 == null or $r.mem_max == null then "unknown"
+  elif ($lm > 0 and $mm >= 0.9 * $lm) or $oom == 1 then "memory-risk"
   elif ($th > 0.05 and $lc > 0) then "throttled"
   elif $r.req_cpu == null and $r.req_mem == null then "unset"
   elif ($rc > 0 and $c95 > 0.8 * $rc) then "under-request"

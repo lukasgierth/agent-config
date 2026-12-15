@@ -14,7 +14,7 @@ Write the Markdown, then port it; never let them drift.
 ## Section order
 
 1. **Header** — target and kind, `from → to`, date, environment, and a source count.
-   A `.warn`/`> ⚠` line if anything is `unverified` or a source was unreachable.
+   A `.warn` box / `> Unverified:` line if anything is `unverified` or a source was unreachable.
 2. **Verdict** — `go` | `go with caveats` | `no-go`, one paragraph, then the single biggest
    reason it could go wrong.
 3. **What changes** — 3-6 bullets: what the new version actually gives you, and what it
@@ -127,7 +127,7 @@ Biggest risk: <one line>
       pre { background:#fff; border:1px solid var(--line); border-radius:6px; padding:10px 12px;
             overflow-x:auto; }
       .task { list-style:none; padding:0; } .task li { padding:3px 0; }
-      .task li::before { content:"☐ "; color:#78716c; }
+      .task li::before { content:"[ ] "; color:#78716c; }
       .unverified { color: var(--caveat); font-weight:600; font-size:12px; }
       footer { color:#78716c; font-size:12px; margin-top:36px; }
     </style>

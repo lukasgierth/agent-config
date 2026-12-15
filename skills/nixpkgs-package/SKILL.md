@@ -87,7 +87,7 @@ mkdir -p pkgs/by-name/<2-letter-prefix>/<pkg>
 ```sh
 # 1. put lib.fakeHash in for src and every derived hash
 # 2. build once; the error prints the real hash
-nix-build -A <pkg> 2>&1 | grep -A2 'hash mismatch'
+nix build .#<pkg> 2>&1 | grep -A2 'hash mismatch'
 # 3. paste the reported hash, repeat until the build survives fetch
 ```
 
@@ -99,10 +99,10 @@ tarballs. Never hand-edit a hash to make a build pass.
 
 ```sh
 nix fmt                                    # nixfmt-rfc-style
-nix-build -A <pkg>
+nix build .#<pkg>
 ./result/bin/<prog> --version
 ./result/bin/<prog> --help                 # and any subcommand that proves it runs
-nix-build lib/tests/maintainers.nix        # if you touched the maintainer list
+nix build -f lib/tests/maintainers.nix     # if you touched the maintainer list
 ```
 
 Run every installed binary. If the tool needs runtime companions (`ssh`, `ffmpeg`,
@@ -230,7 +230,7 @@ references a non-existent handle fails evaluation.
 2. Reference it: `meta.maintainers = [ lib.maintainers.yourhandle ];`.
 3. Separate commit: `maintainers: add yourhandle`.
 4. Validate: `nix-instantiate --eval -E 'with import ./. {}; lib.maintainers.yourhandle'`
-   and `nix-build lib/tests/maintainers.nix` (checks required fields and uniqueness of
+   and `nix build -f lib/tests/maintainers.nix` (checks required fields and uniqueness of
    `github`, `githubId`, `email`).
 5. After merge you get an email invitation to the `NixOS/nixpkgs-maintainers` GitHub team —
    **valid for seven days only**. Accepting gives review requests, triage rights and access
@@ -282,9 +282,9 @@ Then:
 [ ] pre-flight questions answered yes; license clear; willing to maintain
 [ ] pkgs/by-name/<xx>/<pkg>/package.nix, __structuredAttrs, updateScript, meta
 [ ] hashes real (no fakeHash left), nix fmt clean
-[ ] nix-build -A <pkg> + every installed binary runs
+[ ] nix build .#<pkg> + every installed binary runs
 [ ] maintainers: add <handle> in a separate commit (first time only)
-[ ] nix-build lib/tests/maintainers.nix, ./ci/nixpkgs-vet.sh master
+[ ] nix build -f lib/tests/maintainers.nix, ./ci/nixpkgs-vet.sh master
 [ ] branch rebased on origin/master; pushed to fork
 [ ] PR against master, template filled, smoke test pasted, AI use disclosed +
     Assisted-by trailers

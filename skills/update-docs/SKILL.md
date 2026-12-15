@@ -27,7 +27,7 @@ git ls-files '*.md'          # tracked markdown, respects .gitignore
 Also list directories to find code with no docs:
 
 ```bash
-git ls-files | cut -d/ -f1 | sort -u   # top-level dirs (and root files)
+git ls-files | xargs -n1 dirname | sort -u   # every directory holding tracked files
 ```
 
 Build a list of:

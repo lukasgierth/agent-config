@@ -25,7 +25,9 @@ approval before editing files, installing dependencies, or committing.
    - Edge cases (empty input, boundary values, etc.)
    - Error/exception paths
 5. Write the tests following the existing style exactly — same indentation, same assertion style, same fixture approach.
-6. Run the test suite to confirm the new tests pass (`pytest`, `npm test`, `cargo test`, etc.).
+6. Run the new test alone first (`pytest path::test`, `npm test -- -t "name"`,
+   `cargo test name`, `go test -run Name`), then the full suite (`pytest`, `npm test`,
+   `cargo test`, etc.) to confirm the new tests pass and nothing else broke.
 7. Report which tests were added and their results.
 
 ## Rules

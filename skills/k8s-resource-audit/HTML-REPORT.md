@@ -35,7 +35,7 @@ the report; prose explains nothing they cannot see in the table.
       .v { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
       .v-ok { color: var(--ok); } .v-over-provisioned { color: var(--over); }
       .v-under-request { color: var(--under); } .v-throttled, .v-memory-risk { color: var(--risk); }
-      .v-unset { color: var(--unset); }
+      .v-unset, .v-unknown { color: var(--unset); }
       .system { color:#78716c; }
       section { margin-bottom: 28px; }
     </style>
@@ -56,7 +56,7 @@ the report; prose explains nothing they cannot see in the table.
    snapshot mode with no history, kube-state-metrics absent. `.warn` box, one line each.
    In the normal case this section is absent.
 2. **Counts** — one `.count` per verdict (`over-provisioned`, `under-request`, `throttled`,
-   `memory-risk`, `unset`, `ok`) with the item count. This is what the reader reads first.
+   `memory-risk`, `unset`, `unknown`, `ok`) with the item count. This is what the reader reads first.
 3. **Top actions** — the ≤10 rows with the largest absolute change (biggest freed CPU/memory,
    or the largest raise where risk fired). Columns: workload, container, verdict, what
    changes, why (one measured number). Sorted by impact, memory-risk first.

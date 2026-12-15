@@ -139,13 +139,15 @@ If any of them printed, or an unmerged file is listed:
 
 ```bash
 git rev-parse --show-toplevel              # use `git -C <toplevel>` when not at the root
-git reset -q -- <paths-of-other-changes>   # only if the index holds more than one change
+git reset -q -- <paths-of-other-changes>   # only for files this skill staged
 git add -- <paths>
 ```
 
 - Never `git add -p` or `git add -i` — both wait for stdin and hang an agent.
 - Quote globs (`git add -- '*.nix'`); unquoted, the shell expands them and misses subdirectories.
 - When Git quotes a path (non-ASCII), `git add` fails on it — ask instead of guessing.
+- If the index already holds staged changes the user made before this task, stop and ask
+  before unstaging them — `git reset -q --` is only for files this skill staged.
 - Check what you staged with `git diff --staged --name-only`, and stop on secrets (`.env`,
   `credentials.json`, private keys).
 
