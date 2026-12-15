@@ -1,6 +1,6 @@
 ---
 name: k8s-resource-audit
-description: Audit CPU and memory requests/limits in a Kubernetes cluster against the last 7 days of real usage, and write a self-contained HTML report with concrete suggested values. Use when asked to right-size workloads, check over/under-provisioning, find containers with no requests or limits, or review throttling and OOM pressure.
+description: Audit CPU and memory requests/limits in a Kubernetes cluster against the last 7 days of real usage, and write a self-contained HTML report with concrete suggested values. Use when asked to right-size workloads, check over/under-provisioning, find containers with no requests or limits, or review throttling and OOM pressure. Read-only — never applies or patches manifests.
 ---
 
 # Kubernetes Resource Audit
@@ -212,7 +212,8 @@ Audit every namespace, then split the report:
 
 ## 8. Write the report
 
-Follow `HTML-REPORT.md`: one self-contained HTML file, in `$TMPDIR`, opened for the user.
+Follow `HTML-REPORT.md`: one self-contained HTML file, in `$TMPDIR` (fall back to `/tmp`)
+or a directory the user names, opened for the user.
 Numbers in tables, not prose. Every suggestion states old → new so it can be applied
 without re-reading the audit.
 

@@ -1,6 +1,6 @@
 ---
 name: git-commit-planner
-description: Use when asked to commit, stage, or create git commits. Reviews uncommitted changes in a git repo, plans how to split them into small focused commits, and creates each commit following conventional commits naming. Do not use for general git operations unrelated to committing.
+description: Use when asked to commit, stage, or create git commits — "commit these changes", "split into commits", "conventional commits". Reviews uncommitted changes in a git repo, plans how to split them into small focused commits, and creates each commit following conventional commits naming. Do not use for general git operations unrelated to committing (log, rebase, branch, push).
 ---
 
 # Git Commit Planner

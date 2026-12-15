@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: Use when asked to write, generate, or draft release notes or a changelog entry. Given a git tag range or commit list, produces human-readable release notes grouped by type.
+description: Use when asked to write, generate, or draft release notes or a changelog entry — "release notes", "changelog entry", "what changed since <tag>". Given a git tag range or commit list, produces human-readable release notes grouped by type. Not for README/AGENTS documentation or commit splitting.
 ---
 
 # Release Notes

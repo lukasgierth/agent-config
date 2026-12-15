@@ -2,8 +2,9 @@
 
 One self-contained file: inline `<style>`, no CDN, no external assets — it must render on a
 laptop with no network. Write it to
-`$TMPDIR/k8s-resource-audit-<context>-<YYYY-MM-DD>.html` (fall back to `/tmp`), then open it
-(`xdg-open`, `open`, `start`). Name the absolute path in your reply.
+`$TMPDIR/k8s-resource-audit-<context>-<YYYY-MM-DD>.html` (fall back to `/tmp`), or a
+directory the user names, then open it (`xdg-open`, `open`, `start`). Name the absolute
+path in your reply.
 
 The reader is deciding what to change in a live cluster. Numbers and old → new values carry
 the report; prose explains nothing they cannot see in the table.

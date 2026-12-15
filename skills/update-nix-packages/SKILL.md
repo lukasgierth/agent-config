@@ -1,6 +1,6 @@
 ---
 name: update-nix-packages
-description: Use when asked to update, bump, or refresh versions of custom Nix package derivations in a `packages/` directory inside a Nix flake repository. Triggers on phrases like "update packages", "bump nix packages", "refresh local packages", or naming a specific package such as "update surge-downloader" in a flake-based project.
+description: Use when asked to update, bump, or refresh versions of custom Nix package derivations in a `packages/` directory inside a Nix flake repository — "update packages", "bump nix packages", "refresh local packages", "nix-update", or naming a specific package such as "update surge-downloader". Not for Nixpkgs upstream packages or flake input updates.
 ---
 
 # Update Nix Packages

@@ -1,6 +1,6 @@
 ---
 name: upgrade-guide
-description: Use when asked for an upgrade, migration or switch guide/report between two versions of a software package, a Helm chart, or an operating system (always older → newer). Researches the real release notes for every version in between, then writes one Markdown and one self-contained HTML guide with breaking changes, ordered steps with verification, a risk table and a rollback plan.
+description: Use when asked for an upgrade, migration or switch guide/report between two versions of a software package, a Helm chart, or an operating system (always older → newer). Researches the real release notes for every version in between, then writes one Markdown and one self-contained HTML guide with breaking changes, ordered steps with verification, a risk table and a rollback plan. Not for greenfield installs or executing the upgrade.
 ---
 
 # Upgrade Guide
@@ -9,7 +9,7 @@ Takes two versions and produces the document a human follows to move from the ol
 the newer one — plus the answer to "should we do this at all".
 
 Read-only. Never run the upgrade, never mutate anything. The only files written are the two
-report files in the current directory.
+report files in `$TMPDIR` (fall back to `/tmp`), or a directory the user names.
 
 Follow the `AGENTS.md` §2/§4 planning and approval gate: write `PLAN.md` and get explicit
 approval before editing files, installing dependencies, or committing.
@@ -134,10 +134,10 @@ assumptions. A risk with no mitigation is a blocker — say so instead of listin
 ## 7. Write the two files
 
 `upgrade-<target>-<from>-to-<to>.md` then `upgrade-<target>-<from>-to-<to>.html`, same
-section order, same wording, in the current directory. Sanitise the target and version for
-filenames (`/` and spaces → `-`). Follow `REPORT-FORMAT.md` exactly. Name both absolute
-paths in your reply, with the verdict, the number of breaking changes, and anything still
-`unverified`.
+section order, same wording, in `$TMPDIR` (fall back to `/tmp`), unless the user names
+another directory. Sanitise the target and version for filenames (`/` and spaces → `-`).
+Follow `REPORT-FORMAT.md` exactly. Name both absolute paths in your reply, with the
+verdict, the number of breaking changes, and anything still `unverified`.
 
 ## Rules
 

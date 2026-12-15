@@ -1,6 +1,6 @@
 ---
 name: add-tests
-description: Use when asked to add, write, or generate tests for a function, module, or file. Follows the existing test style and framework in the repo.
+description: Use when asked to add, write, or generate tests for a function, module, or file — "write unit tests", "add test coverage", "tests for this file". Follows the existing test style and framework in the repo. Not for debugging failing tests or changing production behaviour.
 ---
 
 # Add Tests

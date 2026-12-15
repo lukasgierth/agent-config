@@ -1,6 +1,6 @@
 ---
 name: nixpkgs-package
-description: Use when adding a new package to Nixpkgs, updating or fixing a Nixpkgs package you maintain, or registering yourself as a Nixpkgs maintainer. Triggers on "add package to nixpkgs", "package this for nixpkgs", "pkgs/by-name", "bump my nixpkgs package", "nix-update", "add me as maintainer", "maintainer-list.nix", "nixpkgs-review", "nixpkgs-vet".
+description: Use when adding a new package to Nixpkgs, updating or fixing a Nixpkgs package you maintain, or registering yourself as a Nixpkgs maintainer. Triggers on "add package to nixpkgs", "package this for nixpkgs", "pkgs/by-name", "bump my nixpkgs package", "nix-update", "add me as maintainer", "maintainer-list.nix", "nixpkgs-review", "nixpkgs-vet". Not for custom packages under a flake's `packages/` directory.
 ---
 
 # Adding or Maintaining a Nixpkgs Package

@@ -1,6 +1,6 @@
 ---
 name: dep-audit
-description: Use when asked to audit, check, or update dependencies. Checks for outdated or vulnerable packages, updates them one at a time, verifies the build, and proposes update commits.
+description: Use when asked to audit, check, or update dependencies — "update dependencies", "bump deps", "outdated dependencies", "vulnerability audit" for uv, npm, yarn, pnpm, cargo, or go projects. Checks for outdated or vulnerable packages, updates them one at a time, verifies the build, and proposes update commits. Not for Nixpkgs packages or flake-local `packages/` derivations.
 ---
 
 # Dependency Audit

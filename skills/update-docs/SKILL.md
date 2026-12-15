@@ -1,6 +1,6 @@
 ---
 name: update-docs
-description: Use when asked to update, refresh, or fix documentation — "update the docs", "refresh the README", "document this repo", "keep the docs in sync". Updates the root AGENTS.md and README.md, updates every existing Markdown file in subfolders that describes code, and creates README.md files for subfolders that have code but no docs.
+description: Use when asked to update, refresh, or fix documentation — "update the docs", "refresh the README", "document this repo", "keep the docs in sync". Updates the root AGENTS.md and README.md, updates every existing Markdown file in subfolders that describes code, and creates README.md files for subfolders that have code but no docs. Not for CHANGELOG.md, release notes, PLAN.md, or CIR-LOG.md.
 ---
 
 # Update Docs

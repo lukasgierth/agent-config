@@ -2,11 +2,13 @@
 
 Two files, one content:
 
-- `upgrade-<target>-<from>-to-<to>.md` — canonical: written first, diffable, goes in a PR.
+- `upgrade-<target>-<from>-to-<to>.md` — canonical: written first, diffable, can be
+  committed if the guide is kept.
 - `upgrade-<target>-<from>-to-<to>.html` — self-contained: inline `<style>`, no CDN, no
   fonts, no JS. Must render on a laptop with no network.
 
-Both live in the current directory. Same sections, same order, same numbers, same wording.
+Both live in `$TMPDIR` (fall back to `/tmp`), unless the user names another directory.
+Same sections, same order, same numbers, same wording.
 Write the Markdown, then port it; never let them drift.
 
 ## Section order
