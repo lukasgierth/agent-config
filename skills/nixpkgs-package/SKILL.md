@@ -118,17 +118,39 @@ changes are silently ignored ("Dirty tree" warning). It enforces by-name placeme
 
 ### 6. Commits
 
-Nixpkgs commit format (`pkgs/README.md#commit-conventions`):
+Nixpkgs commit conventions (`CONTRIBUTING.md#commit-conventions`, per-area README sections
+for `pkgs/`, `nixos/`, `lib/`, `doc/`). Conventional-commit types (`feat:`, `fix:`, `chore:` —
+with or without a scope) are not used; the attribute name takes the prefix slot and the verb
+carries the type.
+
+Header format:
 
 ```
-<pkg>: init at <version>      # new package
-<pkg>: <old> -> <new>         # update
-<pkg>: fix build / refactor / …
-maintainers: add <handle>     # always its own commit
+(pkg-name): (from -> to | init at version | refactor | etc)
+
+(Motivation for change. Link to release notes. Additional information.)
 ```
 
-One package change per commit; do not mix a new package with unrelated cleanups. Add a
-short body when the change needs context (changelog link, why a patch is needed).
+- Package change: `nginx: init at 2.0.1`, `qt6Packages.qtdeclarative: fix build`,
+  `vim: 1.0.0 -> 2.0.0`, `firefox: 54.0.1 -> 55.0` (`→` is also accepted instead of `->`),
+  `foo: drop`, `foo: refactor`.
+- Version bumps: subject is exactly `<attr>: <old> -> <new>`, and the body must link the
+  release notes or changelog.
+- Package sets: use the unversioned alias (`python3Packages.requests`, not
+  `python313Packages.requests`) unless the change is specific to one version. Several
+  attributes in one commit: `python3Packages.{numpy,scipy}: fix build`.
+- NixOS modules: `nixos/<module>: add bazBaz option` / `nixos/nginx: refactor config generation`.
+- Library: `lib.<section>: check arguments`.
+- Manual: `doc/<component>: add information about nix-update-script` (use this only for a
+  docs-only commit; anything mixed follows the format of the code it changes).
+- `maintainer-list.nix`: a separate `maintainers: add <handle>` commit, placed **before** the
+  commits changing the package or module.
+- Cross-cutting mechanical change: `treewide: <what>`.
+- Also: lowercase description, no trailing period, imperative mood, ≤72-character subject.
+- One logical unit per commit; squash commits of the form `pkg-name: forgot to …` into the
+  commit they belong to.
+- One package change per commit; do not mix a new package with unrelated cleanups. Add a
+  short body when the change needs context (changelog link, why a patch is needed).
 
 If AI tooling produced part of the change, every assisted commit needs a trailer:
 

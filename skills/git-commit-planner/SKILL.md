@@ -36,7 +36,7 @@ export GIT_CONFIG_GLOBAL="$HOME/.config/git/config"
 Read the repository's own commit rules first — they win over §3:
 
 - A commitlint config: `commitlint.config.js`, `commitlint.config.mjs`, `.commitlintrc*`.
-- `CONTRIBUTING.md` (in Nixpkgs, §3b applies instead).
+- `CONTRIBUTING.md`.
 - The last 10 subjects: `git log --oneline -10`.
 
 If a repository rule is different from this skill, use the repository rule.
@@ -107,52 +107,12 @@ Rules:
 - Keep the subject line under 72 characters
 - Use imperative mood: "add support for X", not "added support for X"
 
-In a Nixpkgs repository this section does **not** apply — see §3b.
-
-### 3b. Nixpkgs repositories (mandatory override)
-
-When the repository is Nixpkgs (remote matches `NixOS/nixpkgs`, or the repo root has
-`pkgs/by-name/` and a `CONTRIBUTING.md` with a `## Commit conventions` heading), §3 is
-replaced by the conventions below. Conventional-commit types (`feat:`, `fix:`, `chore:` —
-with or without a scope) are never used there; the attribute name takes the prefix slot and
-the verb carries the type. Source: `CONTRIBUTING.md#commit-conventions` and the per-area
-README commit-convention sections (`pkgs/`, `nixos/`, `lib/`, `doc/`).
-
-Header format:
-
-```
-(pkg-name): (from -> to | init at version | refactor | etc)
-
-(Motivation for change. Link to release notes. Additional information.)
-```
-
-- Package change: `nginx: init at 2.0.1`, `qt6Packages.qtdeclarative: fix build`,
-  `vim: 1.0.0 -> 2.0.0`, `firefox: 54.0.1 -> 55.0` (`→` is also accepted instead of `->`),
-  `foo: drop`, `foo: refactor`.
-- Version bumps: subject is exactly `<attr>: <old> -> <new>`, and the body must link the
-  release notes or changelog.
-- Package sets: use the unversioned alias (`python3Packages.requests`, not
-  `python313Packages.requests`) unless the change is specific to one version. Several
-  attributes in one commit: `python3Packages.{numpy,scipy}: fix build`.
-- NixOS modules: `nixos/<module>: add bazBaz option` / `nixos/nginx: refactor config generation`.
-- Library: `lib.<section>: check arguments`.
-- Manual: `doc/<component>: add information about nix-update-script` (use this only for a
-  docs-only commit; anything mixed follows the format of the code it changes).
-- `maintainer-list.nix`: a separate `maintainers: add <handle>` commit, placed **before** the
-  commits changing the package or module.
-- Cross-cutting mechanical change: `treewide: <what>`.
-- Still applies from §3: lowercase description, no trailing period, imperative mood,
-  ≤72-character subject.
-- One logical unit per commit; squash commits of the form `pkg-name: forgot to …` into the
-  commit they belong to with `git rebase -i`.
-- The AI co-author trailer (§6) still goes in the body, below a blank line after the subject.
-
 ### 4. Present the Plan
 
 Before creating any commits, present the full plan to the user:
 
 - List each proposed commit with its message and which files/hunks it covers
-- Use the Question tool to ask for confirmation with **Yes** and **No** choices (do not use free-text prompts)
+- Use the harness's structured question tool (pi `ask_user`, opencode `question`) to ask for confirmation with **Yes** and **No** choices (do not use free-text prompts)
 - If the user selects **No**, stop and do not create any commits
 
 ### 5. Create Commits
@@ -220,13 +180,13 @@ the next commit instead.
 
 ## Important Rules
 
-- **Never commit without explicit user confirmation** — always use the Question tool with Yes/No choices, never free-text prompts
+- **Never commit without explicit user confirmation** — always use the harness's structured question tool (pi `ask_user`, opencode `question`) with Yes/No choices, never free-text prompts
 - Do not amend existing commits
 - Do not force-push
 - Do not commit secrets or credentials
 - If pre-commit hooks reject a commit, fix the issue and retry — do not skip hooks
 - Never `--no-verify` — hooks live in `.git/hooks` or `core.hooksPath` (set here), and skipping them skips the commit-message check
-- Never `git reset --hard`, `git rebase`, or otherwise rewrite history; the §3b squash is the only exception, and only when the user asks for it
+- Never `git reset --hard`, `git rebase`, or otherwise rewrite history
 - Never write to git config — §0 sets environment variables, not config files
 
 ### 6. AI Co-Author Trailer
@@ -243,7 +203,7 @@ Format:
 
 <optional body>
 
-Co-authored-By: $tool Agent <$tool@users.noreply.local>
+Co-authored-by: $tool Agent <$tool@users.noreply.local>
 ```
 
 Examples:
