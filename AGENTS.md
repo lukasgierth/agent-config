@@ -129,3 +129,23 @@ exclusive: this file is the default behavior, the local file the project overrid
   let the user pick with the `question` tool, and record the resolution in `CIR-LOG.md`.
   Conflicts include planning format, DoD style, tool/permission boundaries, commit and
   commit-message policy, and style requirements.
+
+## 9. Git environment
+
+Before running any git command in any shell, set:
+
+```bash
+export GIT_CONFIG_NOSYSTEM=1
+export GIT_CONFIG_GLOBAL="$HOME/.config/git/config"
+```
+
+- `GIT_CONFIG_NOSYSTEM=1` — never read the system config (`/etc/gitconfig`); the host
+  sandbox can block it and git then aborts with `fatal: unknown error occurred while
+  reading the configuration files`.
+- `GIT_CONFIG_GLOBAL` — makes `~/.config/git/config` the only user-level config file. Per
+  `git help config`, this variable is "used instead of all user-level locations",
+  replacing both `~/.gitconfig` and the default XDG lookup. Point it at the real file;
+  never use `/dev/null` or a missing path, or the user identity and `core.hooksPath` are
+  lost.
+- The repo-local `.git/config` is still read — intended. Never create or edit
+  `~/.gitconfig`.

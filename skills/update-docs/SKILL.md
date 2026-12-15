@@ -13,6 +13,8 @@ Ground rule: **docs describe the repo as it is now.** Every command, path, and r
 
 ## Workflow
 
+Before any git command, set the git environment per `AGENTS.md` §9.
+
 ### 1. Discover the doc surface
 
 ```bash

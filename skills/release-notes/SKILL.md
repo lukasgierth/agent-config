@@ -11,6 +11,8 @@ Produce human-readable release notes from git history between two refs.
 
 ## Workflow
 
+Before any git command, set the git environment per `AGENTS.md` §9.
+
 1. Ask the user for the range if not provided (e.g. `v1.2.0..HEAD` or `v1.1.0..v1.2.0`).
 2. Run `git log <range> --oneline --no-merges` to get the commit list.
 3. Group commits by conventional commit type:

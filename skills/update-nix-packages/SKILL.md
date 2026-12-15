@@ -11,6 +11,8 @@ Refresh every custom package derivation under `packages/` to its latest upstream
 
 ## Workflow
 
+Before any git command, set the git environment per `AGENTS.md` §9.
+
 1. **Verify flake context.** Confirm the working directory contains `flake.nix` and `flake.lock`. If not, stop and tell the user this skill only applies to flake-based repos.
 2. **Enumerate packages.** List every subdirectory of `packages/` that contains a `default.nix`. Each one is an update unit.
 3. **Inspect each package.** Read its `default.nix` to confirm a `version` attribute is present and that it uses a real fetcher (`fetchFromGitHub`, `fetchurl`, `fetchPypi`, `buildGoModule`, `buildRustPackage`, etc.). If a package has no `version` or uses a flake-style source, skip it and report why.

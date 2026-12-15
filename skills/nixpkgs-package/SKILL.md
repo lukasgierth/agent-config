@@ -10,6 +10,8 @@ PR, review by a committer, and a documented set of conventions. Follow the offic
 documents below rather than this skill where they disagree — this skill only orders the
 work and records the traps.
 
+Before any git command, set the git environment per `AGENTS.md` §9.
+
 ## Sources of truth
 
 Local copies exist in any nixpkgs checkout; GitHub links are given for citing in PRs.

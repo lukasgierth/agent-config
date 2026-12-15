@@ -12,6 +12,8 @@ commit per update.
 
 ## Workflow
 
+Before any git command, set the git environment per `AGENTS.md` §9.
+
 ### 1. Detect the package manager(s)
 
 | Lockfile | Ecosystem |
