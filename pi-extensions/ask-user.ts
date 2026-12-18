@@ -39,32 +39,37 @@ export default function (pi: ExtensionAPI) {
 
       const choices = params.options?.filter((o) => o.trim().length > 0) ?? [];
 
-      if (choices.length > 0) {
-        const selected = await ctx.ui.select(params.question, choices);
-        if (selected === undefined) {
+      pi.events.emit("herdr:blocked", { active: true, label: params.question });
+      try {
+        if (choices.length > 0) {
+          const selected = await ctx.ui.select(params.question, choices);
+          if (selected === undefined) {
+            return {
+              content: [{ type: "text", text: "User dismissed the prompt." }],
+              details: { cancelled: true },
+            };
+          }
+          return {
+            content: [{ type: "text", text: `User selected: ${selected}` }],
+            details: { answer: selected },
+          };
+        }
+
+        const answer = await ctx.ui.input(params.question, params.placeholder);
+        if (answer === undefined) {
           return {
             content: [{ type: "text", text: "User dismissed the prompt." }],
             details: { cancelled: true },
           };
         }
-        return {
-          content: [{ type: "text", text: `User selected: ${selected}` }],
-          details: { answer: selected },
-        };
-      }
 
-      const answer = await ctx.ui.input(params.question, params.placeholder);
-      if (answer === undefined) {
         return {
-          content: [{ type: "text", text: "User dismissed the prompt." }],
-          details: { cancelled: true },
+          content: [{ type: "text", text: `User answered: ${answer}` }],
+          details: { answer },
         };
+      } finally {
+        pi.events.emit("herdr:blocked", { active: false });
       }
-
-      return {
-        content: [{ type: "text", text: `User answered: ${answer}` }],
-        details: { answer },
-      };
     },
   });
 }
